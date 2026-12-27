@@ -76,6 +76,15 @@ for term in "${required[@]}"; do
   fi
 done
 
+# --- R1: behaviour descriptions become inferred steps, never fake quotes -------
+for phrase in "describes behaviour" "without quote marks" "inferred from"; do
+  if grep -qF -- "$phrase" "$SKILL_MD"; then
+    pass "R1 inferred-step rule: '$phrase'"
+  else
+    fail "R1 inferred-step rule: '$phrase'"
+  fi
+done
+
 # --- banned result verbs must be listed --------------------------------------
 for verb in drives boosts triggers increases improves ensures "leads to" produces maximizes guarantees; do
   if grep -qF -- "$verb" "$SKILL_MD"; then

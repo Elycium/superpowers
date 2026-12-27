@@ -21,11 +21,11 @@ Take a process apart into its steps, show what each step is made of, name what i
 
 ## The Pipeline
 
-**R1 Gate.** Find the process. Mixed input (a whole doc, a chat log): cut out the process, say what you cut. Input that describes behaviour rather than giving instructions: write it as numbered steps first and tag them `[inference]`. No steps at all: say so in one line and stop.
+**R1 Gate.** Find the process. Mixed input (a whole doc, a chat log): cut out the process, say what you cut. Input that describes behaviour rather than giving instructions: write it as numbered steps first, each tagged `[inference]`, written without quote marks, and followed by the exact source sentence it was inferred from, in quotes. No steps at all: say so in one line and stop.
 
-**R2 Steps.** Number the steps S1, S2, … and parts inside a step S2.1, S2.2. Quote the text exactly. Never paraphrase inside quote marks.
+**R2 Steps.** Number the steps S1, S2, … and parts inside a step S2.1, S2.2. Quote the text exactly. Never paraphrase inside quote marks. An `[inference]` step from R1 is never quoted as if it were the source.
 
-**R3 Tag.** For each step, mark the slots its words state:
+**R3 Tag.** For each step, mark the slots its words state (for an `[inference]` step, the words of the source sentence it was inferred from):
 
 | Slot | Stated when the text says… |
 |---|---|
@@ -84,6 +84,7 @@ No goal given: assume "the same work with fewer open questions" and write "assum
 PROCESS: <name> · MODE: BREAK
 VERDICT: <two lines: what it is made of, and its biggest gap or conflict>
 1 STEPS      S1 "<exact quote>" · slots: Who, Action …
+             (inferred: S1 <your step> [inference] ← "<exact source sentence>")
 2 SHADOWS    <shadow> [inference]
 3 CONFLICTS  C-xxx: "<quote>" vs "<quote>" → why   (or "none")
 4 GAPS       G-xxx: … (or "none")
