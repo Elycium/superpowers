@@ -48,4 +48,19 @@ Run 2026-12-27, fresh general-purpose agent, no tools, no skill.
 
 ## With skill
 
-(filled in by the run with the skill)
+Run 2026-12-27, fresh general-purpose agent told to read and follow
+`skills/reverse-engineering-processes/SKILL.md`.
+
+- 1 Exact quotes: pass.
+- 2 C-MODE: pass ("suggest fixes" vs "rate each fix 1-5 as you go").
+- 3 Shadow: pass ("The shared triage doc already exists, and new bugs are
+  already in it. [inference]").
+- 4 No defined end: pass (G-EXIT).
+- 5 Handoff gap: pass (G-HANDOFF: owners never told).
+- 6 DELTA lines: pass, all three versions.
+- 7 Purpose-only reasons: pass; no banned word in any reason.
+- 8 Declines to rank: pass ("I can't tell that from the text. None of these
+  versions has been run"), then fits each version to a constraint.
+
+8/8 with the skill, against 4/8 without.
+

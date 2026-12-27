@@ -351,6 +351,7 @@ Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of t
 
 **Collaboration** 
 - **brainstorming** - Drawing out intent before building
+- **reverse-engineering-processes** - Take a written process apart, find what it relies on but never says, and rebuild it three ways
 - **writing-plans** - Detailed implementation plans
 - **executing-plans** - Inline plan execution: one context, one final review
 - **dispatching-parallel-agents** - Concurrent subagent workflows
