@@ -9,6 +9,7 @@ import {
   SCALES,
   suggestChords,
   voiceChord,
+  bassNote,
 } from "./theory.js";
 
 const BIND_KEYS = ["a", "s", "d", "f", "g", "h", "j", "k"];
@@ -16,6 +17,7 @@ const storage = window.localStorage;
 let session = loadSession(storage);
 let selected = null;
 let playingIndex = -1;
+const undoStack = [];
 
 const els = {
   key: document.querySelector("#key-select"),
@@ -63,7 +65,8 @@ function laneSteps() {
     const chord = buildChord(entry.rootPc, entry.quality, session.key, entry.roman);
     chord.symbol = entry.symbol || chord.symbol;
     const notes = voicedNotes(chord, previous);
-    steps.push({ chord, notes, beats: entry.beats || 4 });
+    const bass = session.bass ? bassNote(chord, notes) : null;
+    steps.push({ chord, notes: bass == null ? notes : [bass, ...notes], bass, beats: entry.beats || 4 });
     previous = notes;
   }
   return steps;
@@ -83,14 +86,21 @@ function rememberChord(chord) {
 async function hear(chord) {
   selected = chord;
   const notes = voicedNotes(chord, null);
-  await playChord(notes, 1.15);
+  const bass = session.bass ? bassNote(chord, notes) : null;
+  await playChord(bass == null ? notes : [bass, ...notes], 1.15, { pattern: session.pattern, bass });
   els.now.textContent = chord.symbol;
   setStatus(`${chord.symbol} ${chord.roman ? "· " + chord.roman : ""}`.trim());
   renderSelected();
   renderMap();
 }
 
+function rememberLane() {
+  undoStack.push(JSON.stringify(activeLane().chords));
+  if (undoStack.length > 40) undoStack.shift();
+}
+
 function addChord(chord) {
+  rememberLane();
   activeLane().chords.push(rememberChord(chord));
   persist();
   render();
@@ -206,19 +216,22 @@ function moveChord(index, direction) {
   const chords = activeLane().chords;
   const next = index + direction;
   if (next < 0 || next >= chords.length) return;
+  rememberLane();
   [chords[index], chords[next]] = [chords[next], chords[index]];
   persist();
   renderProgression();
 }
 
 function toggleBeats(index) {
+  rememberLane();
   const entry = activeLane().chords[index];
-  entry.beats = entry.beats === 4 ? 2 : 4;
+  entry.beats = entry.beats === 4 ? 2 : entry.beats === 2 ? 8 : 4;
   persist();
   renderProgression();
 }
 
 function removeChord(index) {
+  rememberLane();
   activeLane().chords.splice(index, 1);
   persist();
   render();
@@ -285,6 +298,17 @@ function render() {
   els.tempo.value = String(session.tempo);
   els.color.value = session.color;
   els.voicing.value = session.voicing;
+  const pattern = document.querySelector("#pattern-select");
+  const bass = document.querySelector("#bass-toggle");
+  const loop = document.querySelector("#loop-toggle");
+  if (pattern) pattern.value = session.pattern;
+  if (bass) bass.checked = session.bass;
+  if (loop) loop.checked = session.loop;
+  const line = document.querySelector("#progression-text");
+  if (line) {
+    const symbols = activeLane().chords.map((chord) => chord.symbol);
+    line.textContent = symbols.length ? symbols.join(" – ") : "No chords yet.";
+  }
   renderChips(els.genre, GENRES, session.genreId, (id) => { session.genreId = id; persist(); render(); });
   renderChips(els.mood, MOODS, session.moodId, (id) => { session.moodId = id; persist(); render(); });
   renderMap();
@@ -316,7 +340,7 @@ async function playLane() {
       setStatus("Playback finished.");
     }
     renderProgression();
-  });
+  }, { pattern: session.pattern, loop: session.loop });
 }
 
 function exportMidi() {
@@ -363,13 +387,68 @@ function bindControls() {
     }
     addChord(selected);
   });
+  document.querySelector("#pattern-select").addEventListener("change", (event) => {
+    session.pattern = event.target.value;
+    persist();
+  });
+  document.querySelector("#bass-toggle").addEventListener("change", (event) => {
+    session.bass = event.target.checked;
+    persist();
+  });
+  document.querySelector("#loop-toggle").addEventListener("change", (event) => {
+    session.loop = event.target.checked;
+    persist();
+  });
+  document.querySelector("#undo-btn").addEventListener("click", () => {
+    const previous = undoStack.pop();
+    if (!previous) {
+      setStatus("Nothing to undo.");
+      return;
+    }
+    activeLane().chords = JSON.parse(previous);
+    persist();
+    render();
+    setStatus("Undid the last lane change.");
+  });
+  document.querySelector("#copy-btn").addEventListener("click", async () => {
+    const symbols = activeLane().chords.map((chord) => chord.symbol);
+    if (!symbols.length) {
+      setStatus("This lane is empty. Add a chord before copying.");
+      return;
+    }
+    const text = `${session.key} ${SCALES.find((item) => item.id === session.scaleId)?.label || ""}: ${symbols.join(" – ")}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied the progression.");
+    } catch {
+      setStatus(text);
+    }
+  });
+  const transpose = (amount) => {
+    if (!activeLane().chords.length) {
+      setStatus("This lane is empty. Add a chord before transposing.");
+      return;
+    }
+    rememberLane();
+    activeLane().chords = activeLane().chords.map((entry) => {
+      const chord = buildChord(entry.rootPc + amount, entry.quality, session.key, entry.roman);
+      return { ...rememberChord(chord), beats: entry.beats };
+    });
+    persist();
+    render();
+    setStatus(`Transposed ${activeLane().name}.`);
+  };
+  document.querySelector("#transpose-down").addEventListener("click", () => transpose(-1));
+  document.querySelector("#transpose-up").addEventListener("click", () => transpose(1));
   document.querySelector("#clear-btn").addEventListener("click", () => {
+    rememberLane();
     activeLane().chords = [];
     persist();
     render();
     setStatus(`${activeLane().name} cleared.`);
   });
   document.querySelector("#starter-btn").addEventListener("click", () => {
+    rememberLane();
     const starter = starterProgression(session.genreId, session.moodId, session.key, session.scaleId, session.color);
     activeLane().chords = starter.map(rememberChord);
     persist();

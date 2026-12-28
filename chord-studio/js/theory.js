@@ -45,6 +45,15 @@ const QUALITY_INTERVALS = {
   dim7: [0, 3, 6, 9],
   maj7s5: [0, 4, 8, 11],
   minMaj7: [0, 3, 7, 11],
+  maj9: [0, 4, 7, 11, 14],
+  min9: [0, 3, 7, 10, 14],
+  dom9: [0, 4, 7, 10, 14],
+  six: [0, 4, 7, 9],
+  min6: [0, 3, 7, 9],
+  add9: [0, 4, 7, 14],
+  madd9: [0, 3, 7, 14],
+  dom13: [0, 4, 7, 10, 21],
+  dom7s9: [0, 4, 7, 10, 15],
 };
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
@@ -135,13 +144,22 @@ function qualitySuffix(quality) {
     case "minMaj7": return "mMaj7";
     case "sus2": return "sus2";
     case "sus4": return "sus4";
+    case "maj9": return "maj9";
+    case "min9": return "m9";
+    case "dom9": return "9";
+    case "six": return "6";
+    case "min6": return "m6";
+    case "add9": return "add9";
+    case "madd9": return "madd9";
+    case "dom13": return "13";
+    case "dom7s9": return "7#9";
     default: return "";
   }
 }
 
 function romanFor(degree, quality, color) {
   let base = ROMAN[degree];
-  const minorish = ["min", "dim", "min7", "m7b5", "dim7", "minMaj7"].includes(quality);
+  const minorish = ["min", "dim", "min7", "min9", "m7b5", "dim7", "minMaj7", "min6", "madd9"].includes(quality);
   if (minorish) base = base.toLowerCase();
   if (quality === "dim" || quality === "dim7") base += "°";
   if (quality === "m7b5") base += "ø";
@@ -149,7 +167,7 @@ function romanFor(degree, quality, color) {
   if (color === "sevenths") {
     if (quality === "maj7" || quality === "maj7s5" || quality === "minMaj7") base += "maj7";
     else if (quality === "dom7") base += "7";
-    else if (quality === "min7" || quality === "m7b5") base += "7";
+    else if (quality === "min7" || quality === "min9" || quality === "m7b5") base += "7";
     else if (quality === "dim7") base += "7";
   }
   return base;
@@ -170,12 +188,19 @@ export function buildChord(rootPc, quality, key, roman = "") {
   };
 }
 
+function ninthQuality(quality) {
+  if (quality === "maj7") return "maj9";
+  if (quality === "min7") return "min9";
+  if (quality === "dom7") return "dom9";
+  return quality;
+}
+
 export function diatonicChords(key, scaleId, color = "sevenths") {
   const tonic = normalizeKey(key);
   const scale = normalizeScale(scaleId);
   const pcs = scalePitchClasses(tonic, scale);
   const names = spellScale(tonic, scale);
-  const useSevenths = color === "sevenths";
+  const depth = color === "triads" ? "triads" : "sevenths";
   return pcs.map((rootPc, degree) => {
     const third = pcs[(degree + 2) % 7];
     const fifth = pcs[(degree + 4) % 7];
@@ -186,8 +211,9 @@ export function diatonicChords(key, scaleId, color = "sevenths") {
       mod12(fifth - rootPc),
       mod12(seventh - rootPc),
     ];
-    const quality = detectQuality(intervals, useSevenths ? "sevenths" : "triads");
-    const chord = buildChord(rootPc, quality, tonic, romanFor(degree, quality, useSevenths ? "sevenths" : "triads"));
+    let quality = detectQuality(intervals, depth);
+    if (color === "ninths") quality = ninthQuality(quality);
+    const chord = buildChord(rootPc, quality, tonic, romanFor(degree, quality, depth));
     chord.rootName = names[degree];
     chord.symbol = `${names[degree]}${qualitySuffix(quality)}`;
     return chord;
@@ -243,6 +269,14 @@ function movementCost(previous, next) {
   return cost;
 }
 
+export function bassNote(chord, notes = []) {
+  let bass = 36 + chord.rootPc;
+  const ceiling = notes.length ? Math.min(...notes) : 52;
+  while (bass >= ceiling) bass -= 12;
+  while (bass < 28) bass += 12;
+  return bass;
+}
+
 export function voiceChord(chord, previous, mode = "close", inversion = "auto") {
   const pcs = chord.pitchClasses.slice();
   const inversions = inversion === "auto" || inversion === null || inversion === undefined
@@ -282,12 +316,15 @@ function triadQuality(quality) {
   return "maj";
 }
 
+function extended(color) {
+  return color === "sevenths" || color === "ninths";
+}
+
 function colorQuality(base, color, seventhKind) {
-  if (color !== "sevenths") return base;
-  if (seventhKind) return seventhKind;
-  if (base === "min") return "min7";
-  if (base === "dim") return "m7b5";
-  return "maj7";
+  if (!extended(color)) return base;
+  let quality = seventhKind || (base === "min" ? "min7" : base === "dim" ? "m7b5" : "maj7");
+  if (color === "ninths") quality = ninthQuality(quality);
+  return quality;
 }
 
 export function suggestChords(key, scaleId, lastChord, color = "sevenths") {
@@ -310,19 +347,19 @@ export function suggestChords(key, scaleId, lastChord, color = "sevenths") {
   const majorish = ["major", "lydian", "mixolydian"].includes(scale);
   if (majorish) {
     const borrowed = [
-      [mod12(keyPitchClass(tonic) + 5), colorQuality("min", color, color === "sevenths" ? "min7" : "min"), "iv", "Borrowed minor subdominant"],
-      [mod12(keyPitchClass(tonic) + 8), colorQuality("maj", color, color === "sevenths" ? "maj7" : "maj"), "bVI", "Borrowed flat six"],
-      [mod12(keyPitchClass(tonic) + 10), colorQuality("maj", color, color === "sevenths" ? "maj7" : "maj"), "bVII", "Borrowed flat seven"],
-      [mod12(keyPitchClass(tonic) + 3), colorQuality("maj", color, color === "sevenths" ? "maj7" : "maj"), "bIII", "Borrowed flat three"],
+      [mod12(keyPitchClass(tonic) + 5), colorQuality("min", color, extended(color) ? "min7" : "min"), "iv", "Borrowed minor subdominant"],
+      [mod12(keyPitchClass(tonic) + 8), colorQuality("maj", color, extended(color) ? "maj7" : "maj"), "bVI", "Borrowed flat six"],
+      [mod12(keyPitchClass(tonic) + 10), colorQuality("maj", color, extended(color) ? "maj7" : "maj"), "bVII", "Borrowed flat seven"],
+      [mod12(keyPitchClass(tonic) + 3), colorQuality("maj", color, extended(color) ? "maj7" : "maj"), "bIII", "Borrowed flat three"],
     ];
     for (const [pc, quality, roman, reason] of borrowed) {
       push(buildChord(pc, quality, tonic, roman), "borrowed", reason);
     }
   } else {
     const borrowed = [
-      [mod12(keyPitchClass(tonic) + 5), colorQuality("maj", color, color === "sevenths" ? "maj7" : "maj"), "IV", "Borrowed major subdominant"],
-      [mod12(keyPitchClass(tonic) + 7), color === "sevenths" ? "dom7" : "maj", "V", "Borrowed major dominant"],
-      [keyPitchClass(tonic), colorQuality("maj", color, color === "sevenths" ? "maj7" : "maj"), "I", "Picardy tonic"],
+      [mod12(keyPitchClass(tonic) + 5), colorQuality("maj", color, extended(color) ? "maj7" : "maj"), "IV", "Borrowed major subdominant"],
+      [mod12(keyPitchClass(tonic) + 7), colorQuality("maj", color, extended(color) ? "dom7" : "maj"), "V", "Borrowed major dominant"],
+      [keyPitchClass(tonic), colorQuality("maj", color, extended(color) ? "maj7" : "maj"), "I", "Picardy tonic"],
     ];
     for (const [pc, quality, roman, reason] of borrowed) {
       push(buildChord(pc, quality, tonic, roman), "borrowed", reason);
@@ -330,7 +367,7 @@ export function suggestChords(key, scaleId, lastChord, color = "sevenths") {
   }
 
   const tonicPc = keyPitchClass(tonic);
-  push(buildChord(mod12(tonicPc + 1), color === "sevenths" ? "maj7" : "maj", tonic, "bII"), "adventurous", "Neapolitan");
+  push(buildChord(mod12(tonicPc + 1), colorQuality("maj", color, extended(color) ? "maj7" : "maj"), tonic, "bII"), "adventurous", "Neapolitan");
   push(buildChord(mod12(tonicPc + 1), "dom7", tonic, "subV7"), "adventurous", "Tritone substitute");
 
   const targets = diatonic.filter((_, degree) => degree !== 0);

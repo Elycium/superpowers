@@ -14,6 +14,9 @@ export function defaultSession() {
     color: "sevenths",
     voicing: "close",
     inversion: "auto",
+    pattern: "block",
+    bass: true,
+    loop: false,
     activeLane: 0,
     lanes: LANE_NAMES.map((name) => ({ name, chords: [] })),
   };
@@ -51,9 +54,12 @@ export function sanitizeSession(raw) {
     tempo: Number.isFinite(tempo) ? Math.min(180, Math.max(48, Math.round(tempo))) : 96,
     genreId: typeof raw.genreId === "string" ? raw.genreId : base.genreId,
     moodId: typeof raw.moodId === "string" ? raw.moodId : base.moodId,
-    color: raw.color === "triads" ? "triads" : "sevenths",
+    color: ["triads", "sevenths", "ninths"].includes(raw.color) ? raw.color : "sevenths",
     voicing: ["close", "open", "drop2"].includes(raw.voicing) ? raw.voicing : "close",
     inversion: raw.inversion === "auto" || [0, 1, 2, 3].includes(raw.inversion) ? raw.inversion : "auto",
+    pattern: ["block", "strum", "arp"].includes(raw.pattern) ? raw.pattern : "block",
+    bass: raw.bass !== false,
+    loop: raw.loop === true,
     activeLane,
     lanes,
   };

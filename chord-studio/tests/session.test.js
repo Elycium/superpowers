@@ -23,6 +23,21 @@ test("session restores key, scale, and progression", () => {
   assert.equal(restored.lanes[0].chords[0].symbol, "Fm7");
 });
 
+test("session restores playback choices", () => {
+  const storage = memoryStorage();
+  const session = defaultSession();
+  session.color = "ninths";
+  session.pattern = "strum";
+  session.bass = false;
+  session.loop = true;
+  saveSession(storage, session);
+  const restored = loadSession(storage);
+  assert.equal(restored.color, "ninths");
+  assert.equal(restored.pattern, "strum");
+  assert.equal(restored.bass, false);
+  assert.equal(restored.loop, true);
+});
+
 test("unknown stored scale falls back to major", () => {
   const storage = memoryStorage({
     "chordroom.session.v1": JSON.stringify({ key: "C", scaleId: "bebop", lanes: [] }),

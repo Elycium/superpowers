@@ -177,6 +177,22 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
 
 .selected-card span { color: var(--muted); margin-left: 0.4rem; }
 
+.panel-actions, .perform-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.perform-row { margin-top: 0.7rem; }
+.perform-row label { display: grid; gap: 0.2rem; color: var(--muted); font-size: 0.78rem; }
+.perform-row .check { display: flex; align-items: center; gap: 0.35rem; color: var(--ink); }
+.progression-text {
+  margin: 0.75rem 0 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.05rem;
+}
+
 .progression {
   list-style: none;
   margin: 0.9rem 0 0;
@@ -343,4 +359,36 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
   }
 
   .bind-key { width: 100%; }
+
+  .status { display: none; }
+
+  .panel-head { flex-wrap: wrap; }
+
+  .panel-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: 100%;
+  }
+
+  .panel-actions button {
+    width: 100%;
+    padding-inline: 0.35rem;
+    white-space: nowrap;
+    font-size: 0.86rem;
+  }
+
+  .studio, .panel { min-width: 0; max-width: 100%; }
+
+  .perform-row .check {
+    min-height: 48px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+  }
+
+  .perform-row .check input {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
 }

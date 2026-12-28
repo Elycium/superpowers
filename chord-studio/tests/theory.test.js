@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  bassNote,
   diatonicChords,
   scalePitchClasses,
   spellPitch,
@@ -34,6 +35,12 @@ test("unknown key and scale fall back to C major", () => {
   assert.deepEqual(scalePitchClasses("H", "bebop"), [0, 2, 4, 5, 7, 9, 11]);
 });
 
+test("ninth mode suggests ninth chords", () => {
+  const suggestions = suggestChords("C", "major", null, "ninths");
+  assert.ok(suggestions.some((item) => item.symbol === "Cmaj9"));
+  assert.ok(suggestions.some((item) => item.tier === "borrowed" && item.symbol === "Fm9"));
+});
+
 test("suggestions include diatonic, borrowed, and adventurous chords", () => {
   const tonic = buildChord(0, "maj7", "C");
   const suggestions = suggestChords("C", "major", tonic, "sevenths");
@@ -41,6 +48,25 @@ test("suggestions include diatonic, borrowed, and adventurous chords", () => {
   assert.deepEqual([...tiers].sort(), ["adventurous", "borrowed", "diatonic"]);
   assert.ok(suggestions.some((item) => item.tier === "borrowed" && item.symbol.startsWith("Bb")));
   assert.ok(suggestions.some((item) => item.tier === "adventurous" && item.roman === "bII"));
+});
+
+test("extended qualities spell and contain the expected tones", () => {
+  const maj9 = buildChord(0, "maj9", "C");
+  const min9 = buildChord(2, "min9", "C");
+  const six = buildChord(0, "six", "C");
+  assert.equal(maj9.symbol, "Cmaj9");
+  assert.deepEqual(maj9.pitchClasses, [0, 4, 7, 11, 2]);
+  assert.equal(min9.symbol, "Dm9");
+  assert.equal(six.symbol, "C6");
+  assert.deepEqual(six.pitchClasses, [0, 4, 7, 9]);
+});
+
+test("bass note sits below the voiced chord", () => {
+  const chord = buildChord(0, "maj7", "C");
+  const notes = voiceChord(chord, null, "close", 0);
+  const bass = bassNote(chord, notes);
+  assert.ok(bass < Math.min(...notes));
+  assert.equal(bass % 12, 0);
 });
 
 test("voice leading moves less than repeating root position", () => {

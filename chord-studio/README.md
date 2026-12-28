@@ -26,6 +26,8 @@ npm test
 - Add the selected chord to the active lane.
 - Switch between Main and three sketch lanes.
 - Press A S D F G H J K to play the bound palette.
-- Export MIDI writes the active lane at the current tempo.
+- Choose triads, sevenths, or ninths, then block, strum, or arpeggio playback.
+- Turn bass and loop on or off, transpose the lane, undo a change, and copy the progression.
+- Export MIDI writes the active lane at the current tempo, including the bass note when bass is on.
 
 The session stays in this browser. Audio starts after the first click or key press.

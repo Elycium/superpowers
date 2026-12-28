@@ -15,6 +15,13 @@ test("every genre and mood returns a playable chord map", () => {
   }
 });
 
+test("neo soul bright colors are ninth chords", () => {
+  const symbols = chordMap("neoSoul", "bright", "C", "major", "sevenths").map((item) => item.chord.symbol);
+  assert.ok(symbols.includes("Cmaj9"), symbols.join(", "));
+  assert.ok(symbols.includes("Fmaj9"), symbols.join(", "));
+  assert.ok(symbols.includes("Dm9"), symbols.join(", "));
+});
+
 test("unknown genre falls back to the first genre", () => {
   const map = chordMap("not-a-genre", "bright", "C", "major", "triads");
   const fallback = chordMap(GENRES[0].id, "bright", "C", "major", "triads");
