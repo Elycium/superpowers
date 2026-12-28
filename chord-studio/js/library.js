@@ -69,44 +69,44 @@ const STARTERS = {
 
 const EXTRA = {
   pop: {
-    bright: [[2, "addColor"], [4, "sus"]],
-    neutral: [[5, "nine"], [3, "six"]],
-    dark: [[8, "borrow"], [10, "borrow"]],
+    bright: [[2, "add9", "add"], [4, "sus4", "sus"]],
+    neutral: [[5, "min7", "iv"], [3, "six", "IV6"]],
+    dark: [[8, "maj7", "bVI"], [10, "maj7", "bVII"]],
   },
   neoSoul: {
-    bright: [[0, "nine"], [5, "nine"], [2, "nine"]],
-    neutral: [[0, "nine"], [9, "nine"], [4, "thirteen"]],
-    dark: [[3, "nine"], [8, "borrow"], [10, "nine"]],
+    bright: [[0, "maj9", "I"], [5, "maj9", "IV"], [2, "min9", "ii"]],
+    neutral: [[0, "maj9", "I"], [9, "min9", "vi"], [4, "dom13", "V"]],
+    dark: [[3, "maj9", "bIII"], [8, "maj9", "bVI"], [10, "dom9", "bVII"]],
   },
   cinematic: {
-    bright: [[4, "sus"], [9, "add"]],
-    neutral: [[5, "sus"], [8, "borrow"]],
-    dark: [[1, "neo"], [8, "borrow"], [3, "minadd"]],
+    bright: [[4, "sus4", "sus"], [9, "add9", "add"]],
+    neutral: [[5, "sus4", "sus"], [8, "maj7", "bVI"]],
+    dark: [[1, "maj7", "bII"], [8, "maj7", "bVI"], [3, "madd9", "bIII"]],
   },
   jazz: {
-    bright: [[1, "nine"], [4, "thirteen"], [0, "nine"]],
-    neutral: [[1, "nine"], [4, "alt"], [9, "nine"]],
-    dark: [[1, "half"], [4, "alt"], [8, "borrow"]],
+    bright: [[1, "min9", "ii"], [4, "dom13", "V"], [0, "maj9", "I"]],
+    neutral: [[1, "min9", "ii"], [4, "dom7s9", "V"], [9, "min9", "vi"]],
+    dark: [[1, "m7b5", "ii"], [4, "dom7s9", "V"], [8, "maj7", "bVI"]],
   },
   lofi: {
-    bright: [[0, "nine"], [5, "nine"], [3, "nine"]],
-    neutral: [[2, "nine"], [9, "nine"], [4, "sus"]],
-    dark: [[5, "nine"], [8, "borrow"], [10, "borrow"]],
+    bright: [[0, "maj9", "I"], [5, "maj9", "IV"], [3, "maj9", "bIII"]],
+    neutral: [[2, "min9", "iii"], [9, "min9", "vi"], [4, "sus4", "sus"]],
+    dark: [[5, "min9", "iv"], [8, "maj9", "bVI"], [10, "dom9", "bVII"]],
   },
   dance: {
-    bright: [[0, "sus"], [5, "nine"], [7, "sus"]],
-    neutral: [[5, "nine"], [3, "six"], [4, "sus"]],
-    dark: [[8, "borrow"], [10, "borrow"], [5, "nine"]],
+    bright: [[0, "sus4", "sus"], [5, "min9", "iv"], [7, "sus4", "sus"]],
+    neutral: [[5, "min9", "iv"], [3, "six", "bIII6"], [4, "sus4", "sus"]],
+    dark: [[8, "maj7", "bVI"], [10, "maj7", "bVII"], [5, "min9", "iv"]],
   },
   rock: {
-    bright: [[4, "sus"], [5, "powerish"], [10, "borrow"]],
-    neutral: [[10, "borrow"], [3, "sus"], [7, "sus"]],
-    dark: [[8, "borrow"], [10, "borrow"], [5, "sus"]],
+    bright: [[4, "sus4", "sus"], [5, "sus2", "5"], [10, "maj", "bVII"]],
+    neutral: [[10, "maj", "bVII"], [3, "sus4", "sus"], [7, "sus4", "sus"]],
+    dark: [[8, "maj", "bVI"], [10, "maj", "bVII"], [5, "sus4", "sus"]],
   },
   gospel: {
-    bright: [[0, "six"], [4, "nine"], [3, "nine"]],
-    neutral: [[1, "nine"], [4, "thirteen"], [5, "nine"]],
-    dark: [[3, "nine"], [8, "borrow"], [4, "sus"]],
+    bright: [[0, "six", "I6"], [4, "dom9", "V"], [5, "maj9", "IV"]],
+    neutral: [[1, "min9", "ii"], [4, "dom13", "V"], [5, "min9", "vi"]],
+    dark: [[3, "maj9", "IV"], [8, "maj7", "bVI"], [4, "sus4", "sus"]],
   },
 };
 
@@ -118,36 +118,24 @@ function resolveMood(moodId) {
   return MOODS.some((mood) => mood.id === moodId) ? moodId : "neutral";
 }
 
-function colorChord(tonicPc, key, offset, kind, color) {
-  const root = (tonicPc + offset) % 12;
-  const seventh = color === "sevenths";
-  switch (kind) {
-    case "nine":
-      return buildChord(root, seventh ? "min7" : "min", key, "color");
-    case "six":
-      return buildChord(root, seventh ? "maj7" : "maj", key, "6");
-    case "sus":
-      return buildChord(root, "sus4", key, "sus");
-    case "add":
-    case "addColor":
-      return buildChord(root, seventh ? "maj7" : "maj", key, "add");
-    case "minadd":
-      return buildChord(root, seventh ? "min7" : "min", key, "add");
-    case "borrow":
-      return buildChord(root, seventh ? "maj7" : "maj", key, "borrow");
-    case "neo":
-      return buildChord(root, seventh ? "maj7" : "maj", key, "bII");
-    case "thirteen":
-      return buildChord(root, "dom7", key, "13");
-    case "alt":
-      return buildChord(root, "dom7", key, "alt");
-    case "half":
-      return buildChord(root, "m7b5", key, "ø");
-    case "powerish":
-      return buildChord(root, "sus2", key, "5");
-    default:
-      return buildChord(root, seventh ? "maj7" : "maj", key, "");
+function simplifyQuality(quality, color) {
+  if (color === "ninths") {
+    if (quality === "maj7") return "maj9";
+    if (quality === "min7") return "min9";
+    if (quality === "dom7") return "dom9";
+    if (quality === "maj") return "add9";
+    if (quality === "min") return "madd9";
   }
+  if (color !== "triads") return quality;
+  if (["min9", "min7", "min6", "madd9", "minMaj7"].includes(quality)) return "min";
+  if (["m7b5", "dim7"].includes(quality)) return "dim";
+  if (["sus2", "sus4"].includes(quality)) return quality;
+  return "maj";
+}
+
+function colorChord(tonicPc, key, offset, quality, roman, color) {
+  const root = (tonicPc + offset) % 12;
+  return buildChord(root, simplifyQuality(quality, color), key, roman);
 }
 
 function isMinorChord(chord) {
@@ -161,8 +149,8 @@ export function chordMap(genreId, moodId, key, scaleId, color = "sevenths") {
   const scale = normalizeScale(scaleId);
   const diatonic = diatonicChords(tonicKey, scale, color);
   const tonicPc = keyPitchClass(tonicKey);
-  const extras = (EXTRA[genre][mood] || []).map(([offset, kind]) =>
-    colorChord(tonicPc, tonicKey, offset, kind, color),
+  const extras = (EXTRA[genre][mood] || []).map(([offset, quality, roman]) =>
+    colorChord(tonicPc, tonicKey, offset, quality, roman, color),
   );
   const suggestions = suggestChords(tonicKey, scale, diatonic[0], color)
     .filter((item) => item.tier !== "diatonic")

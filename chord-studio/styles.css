@@ -1,16 +1,16 @@
 :root {
   color-scheme: dark;
-  --bg: #12100e;
-  --panel: #1c1916;
-  --panel-2: #26211c;
-  --ink: #f4ece3;
-  --muted: #b7aa9c;
-  --line: #3a322b;
-  --brass: #e2b15a;
-  --brass-ink: #1a140c;
-  --sage: #8fbfb0;
-  --rose: #d98572;
-  --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  --bg: #071018;
+  --panel: #0c1a22;
+  --panel-2: #122833;
+  --ink: #e7f6f8;
+  --muted: #8eb0b8;
+  --line: #1e4652;
+  --brass: #e4b34a;
+  --brass-ink: #1a1408;
+  --sage: #3ee0d2;
+  --rose: #f0c56a;
+  --shadow: 0 18px 40px rgba(0, 8, 14, 0.45);
 }
 
 * { box-sizing: border-box; }
@@ -19,7 +19,8 @@ html, body {
   margin: 0;
   min-height: 100%;
   background:
-    radial-gradient(circle at top left, rgba(226, 177, 90, 0.08), transparent 28%),
+    radial-gradient(circle at 18% 0%, rgba(62, 224, 210, 0.12), transparent 32%),
+    radial-gradient(circle at 88% 8%, rgba(228, 179, 74, 0.1), transparent 28%),
     var(--bg);
   color: var(--ink);
   font-family: Outfit, "Segoe UI", sans-serif;
@@ -38,7 +39,7 @@ button, select, input[type="number"] {
 }
 
 button { cursor: pointer; }
-button:hover, .chip:hover, .chord-node:hover { border-color: var(--brass); }
+button:hover, .chip:hover, .chord-node:hover { border-color: var(--sage); }
 button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
@@ -58,7 +59,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
 }
 
 .topbar, .bindbar, .panel, .selected-card {
-  background: rgba(28, 25, 22, 0.92);
+  background: rgba(12, 26, 34, 0.94);
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
 }
@@ -152,8 +153,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
   padding: 0.7rem;
   border-radius: 20px;
   background:
-    radial-gradient(circle at center, rgba(143, 191, 176, 0.12), transparent 34%),
-    #161310;
+    radial-gradient(circle at center, rgba(228, 179, 74, 0.12), transparent 28%),
+    radial-gradient(circle at center, rgba(62, 224, 210, 0.1), transparent 58%),
+    #08141c;
   border: 1px solid var(--line);
 }
 
@@ -163,12 +165,19 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
   min-width: 4.4rem;
   max-width: 100%;
   padding: 0.45rem 0.55rem;
-  background: #2a241e;
+  background: #10242e;
+  border-color: #2a6a74;
+  color: var(--sage);
 }
 
-.chord-node.core { background: #3a2d1c; border-color: var(--brass); }
-.chord-node.outer { color: var(--sage); }
-.chord-node.is-on { background: var(--brass); color: var(--brass-ink); }
+.chord-node.core {
+  background: #2a2414;
+  border-color: var(--brass);
+  color: var(--brass);
+  box-shadow: 0 0 16px rgba(228, 179, 74, 0.28);
+}
+.chord-node.outer { color: #7fe7dc; }
+.chord-node.is-on { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
 
 .selected-card {
   padding: 0.8rem;
@@ -176,6 +185,23 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
 }
 
 .selected-card span { color: var(--muted); margin-left: 0.4rem; }
+
+.panel-actions, .perform-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.perform-row { margin-top: 0.7rem; }
+.transpose-pair { display: flex; gap: 0.45rem; }
+.perform-row label { display: grid; gap: 0.2rem; color: var(--muted); font-size: 0.78rem; }
+.perform-row .check { display: flex; align-items: center; gap: 0.35rem; color: var(--ink); }
+.progression-text {
+  margin: 0.75rem 0 0;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.05rem;
+}
 
 .progression {
   list-style: none;
@@ -284,7 +310,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
     grid-template-columns: 1.2fr 0.8fr 1.2fr;
     gap: 0.45rem;
     padding: 0.65rem 0.7rem calc(0.65rem + env(safe-area-inset-bottom));
-    background: rgba(18, 16, 14, 0.96);
+    background: rgba(7, 16, 24, 0.96);
     border-top: 1px solid var(--line);
   }
 
@@ -343,4 +369,36 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
   }
 
   .bind-key { width: 100%; }
+
+  .status { display: none; }
+
+  .panel-head { flex-wrap: wrap; }
+
+  .panel-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    width: 100%;
+  }
+
+  .panel-actions button {
+    width: 100%;
+    padding-inline: 0.35rem;
+    white-space: nowrap;
+    font-size: 0.86rem;
+  }
+
+  .studio, .panel { min-width: 0; max-width: 100%; }
+
+  .perform-row .check {
+    min-height: 48px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+  }
+
+  .perform-row .check input {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
 }

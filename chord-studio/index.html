@@ -30,6 +30,7 @@
         <label>Color
           <select id="color-select">
             <option value="sevenths">Sevenths</option>
+            <option value="ninths">Ninths</option>
             <option value="triads">Triads</option>
           </select>
         </label>
@@ -73,9 +74,29 @@
       <section class="panel lane" aria-labelledby="lane-title">
         <div class="panel-head">
           <h2 id="lane-title">Progression</h2>
-          <button type="button" id="clear-btn">Clear lane</button>
+          <div class="panel-actions">
+            <button type="button" id="undo-btn">Undo</button>
+            <button type="button" id="copy-btn">Copy</button>
+            <button type="button" id="clear-btn">Clear lane</button>
+          </div>
         </div>
         <div class="chip-row" id="lane-row" aria-label="Sketch lanes"></div>
+        <p id="progression-text" class="progression-text">No chords yet.</p>
+        <div class="perform-row" role="group" aria-label="Playback style">
+          <label>Pattern
+            <select id="pattern-select">
+              <option value="block">Block</option>
+              <option value="strum">Strum</option>
+              <option value="arp">Arpeggio</option>
+            </select>
+          </label>
+          <label class="check"><input id="bass-toggle" type="checkbox" checked> Bass</label>
+          <label class="check"><input id="loop-toggle" type="checkbox"> Loop</label>
+          <span class="transpose-pair">
+            <button type="button" id="transpose-down">−1</button>
+            <button type="button" id="transpose-up">+1</button>
+          </span>
+        </div>
         <ol class="progression" id="progression"></ol>
         <p id="empty-lane" class="empty">This lane is empty. Add a chord from Explore or Suggest.</p>
       </section>
