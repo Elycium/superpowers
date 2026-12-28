@@ -32,6 +32,7 @@ const els = {
   suggest: document.querySelector("#suggest-groups"),
   bind: document.querySelector("#bind-keys"),
   status: document.querySelector("#status"),
+  dockStatus: document.querySelector("#dock-status"),
   now: document.querySelector("#now-playing"),
   selectedSymbol: document.querySelector("#selected-symbol"),
   selectedRoman: document.querySelector("#selected-roman"),
@@ -47,6 +48,7 @@ function persist() {
 
 function setStatus(message) {
   els.status.textContent = message;
+  if (els.dockStatus) els.dockStatus.textContent = message;
 }
 
 function voicedNotes(chord, previousNotes) {

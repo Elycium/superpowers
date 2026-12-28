@@ -111,6 +111,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
   color: var(--muted);
 }
 
+.dock-status { display: none; }
+
 .studio {
   display: grid;
   grid-template-columns: 1.15fr 1fr 0.9fr;
@@ -250,4 +252,95 @@ button:focus-visible, select:focus-visible, input:focus-visible, .chord-node:foc
   .topbar, .studio, .bindbar { grid-template-columns: 1fr; }
   .panel { min-height: 0; }
   .map { min-height: 340px; }
+}
+
+@media (max-width: 700px) {
+  .app {
+    width: calc(100% - 1rem);
+    padding: 0.75rem 0 8rem;
+  }
+
+  button, select, input[type="number"], .chip, .lane-chip, .chord-node, .bind-key {
+    min-height: 48px;
+  }
+
+  .topbar, .panel, .bindbar { border-radius: 18px; }
+  .brand h1 { font-size: 1.7rem; }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controls label:nth-child(2) { grid-column: auto; }
+
+  .transport {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr 1.2fr;
+    gap: 0.45rem;
+    padding: 0.65rem 0.7rem calc(0.65rem + env(safe-area-inset-bottom));
+    background: rgba(18, 16, 14, 0.96);
+    border-top: 1px solid var(--line);
+  }
+
+    .dock-status {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.86rem;
+    text-align: center;
+  }
+
+  .transport button { width: 100%; }
+
+  .map {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.5rem;
+    min-height: 0;
+    padding: 0.75rem;
+  }
+
+  .chord-node {
+    min-width: 4.8rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  .selected-card, .panel-head {
+    align-items: stretch;
+  }
+
+  .selected-card { flex-wrap: wrap; }
+  .selected-card button, .panel-head button { min-height: 48px; }
+
+  .step-actions button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .suggest-hear {
+    flex-wrap: wrap;
+    min-height: 48px;
+  }
+
+  .suggest-item button { min-height: 48px; }
+
+  .bindbar {
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .bind-keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bind-key { width: 100%; }
 }
